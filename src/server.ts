@@ -22,7 +22,7 @@ export function buildApp(deps: ServerDeps): Hono {
     c.json({
       service: 'hood-alerts',
       chain: 4663,
-      docs: 'https://nirholas.github.io/hood-alerts/',
+      docs: 'https://nirholas.github.io/robinhood-chain-alert-bot/',
       endpoints: ['/healthz', '/premium/status', '/premium/activate'],
     }),
   )

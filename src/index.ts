@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './env.js'
 import { serve } from '@hono/node-server'
 import { createHoodClient } from 'hoodchain'
 import { loadConfig } from './config.js'

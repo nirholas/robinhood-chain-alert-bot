@@ -269,7 +269,7 @@ export class Commands {
         `Pay with any x402 client (hood402, x402-fetch):\nPOST ${url}\n` +
         `The endpoint answers 402 with payment instructions; your client signs a USDG ` +
         `transferWithAuthorization and premium activates the moment it settles.\n` +
-        `Guide: https://nirholas.github.io/hood-alerts/premium.html`,
+        `Guide: https://nirholas.github.io/robinhood-chain-alert-bot/premium.html`,
     }
   }
 }

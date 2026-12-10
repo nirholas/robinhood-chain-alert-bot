@@ -79,7 +79,7 @@ export class PremiumPaywall {
         body: {
           error: 'premium purchases are not configured on this instance',
           fix: 'set HOOD402_PAY_TO plus HOOD402_FACILITATOR_URL or HOOD402_SETTLER_KEY',
-          docs: 'https://nirholas.github.io/hood-alerts/self-host.html',
+          docs: 'https://nirholas.github.io/robinhood-chain-alert-bot/self-host.html',
         },
       }
     }
