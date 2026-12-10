@@ -70,7 +70,7 @@
     "hoodchain": "^0.1.1",
     "hoodkit": "^0.1.0",
     "pino": "^10.3.0",
-    "viem": "2.55.1"
+    "viem": "2.58.10"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",
