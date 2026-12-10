@@ -1,6 +1,6 @@
-/* hood-alerts docs — signal-monitor design system.
+/* hood-alerts docs: signal-monitor design system.
    True monochrome: pure near-black / near-white + 3 grays. No hue, anywhere.
-   Lanes and states are distinguished by weight, dash pattern, and glyph — never color. */
+   Lanes and states are distinguished by weight, dash pattern, and glyph: never color. */
 :root {
   --bg: #080808;
   --bg-elev: #101010;
@@ -118,7 +118,7 @@ section { padding: 36px 0; }
 .kicker::before { content: "// "; }
 
 /* ================================================================
-   INSTRUMENT — the scrub timeline that replaces a conventional nav.
+   INSTRUMENT: the scrub timeline that replaces a conventional nav.
    ================================================================ */
 .instrument {
   position: sticky; top: var(--topbar-h); z-index: 60;
@@ -233,7 +233,7 @@ body.js .channel { display: none; animation: fade-in 0.22s ease; }
 body.js .channel[data-active] { display: block; }
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-/* ---------- live feed (app.js — unmodified logic, restyled) ---------- */
+/* ---------- live feed (app.js: unmodified logic, restyled) ---------- */
 .feed-meta { display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 12.5px; color: var(--text-dim); margin-bottom: 16px; }
 .feed-meta b { color: var(--text); font-weight: 600; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }

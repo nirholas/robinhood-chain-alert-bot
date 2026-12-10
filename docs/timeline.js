@@ -1,9 +1,9 @@
-// hood-alerts docs — the scrub timeline.
+// hood-alerts docs: the scrub timeline.
 //
 // This is the site's primary navigation: seven horizontal "lanes", one per
 // real detector the engine runs (see the README's detector table and
 // commands.html). Each lane is a monochrome waveform distinguished only by
-// stroke weight, dash pattern, and pulse shape — never color. Dragging or
+// stroke weight, dash pattern, and pulse shape: never color. Dragging or
 // clicking the strip (or using the arrow keys, or the plain <a href="#ch-N">
 // quick-jump links) moves a shared playhead across all seven lanes and swaps
 // which channel article is shown in the readout pane below.
@@ -47,7 +47,7 @@
   const BASE = VB_H / 2
 
   // Real magnitudes from index.html's captured examples, reused only to
-  // scale the "premium/discount" pulse shape — not invented numbers.
+  // scale the "premium/discount" pulse shape, not invented numbers.
   const PREMIUM_PCT = 12.15
   const DISCOUNT_PCT = 8.65
 

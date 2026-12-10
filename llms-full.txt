@@ -1,18 +1,45 @@
 # robinhood-chain-alert-bot
 
-> Real-time alert bot for Robinhood Chain - Telegram, Discord, and X (Twitter). Tracks new launches, graduations, whale trades, Stock Token premium/discount arbitrage, holder milestones, and liquidity-pull rug warnings. Free tier, x402 USDG premium.
+> Self-hosted alert bot for Robinhood Chain (chain ID 4663): launches, graduations, whale trades, Stock Token premium/discount and rug warnings delivered to Telegram, Discord and X. npm package hood-alerts. Free tier plus x402 USDG premium.
 
-# hood-alerts
+# hood-alerts: Telegram, Discord and X alerts for Robinhood Chain
 
-[![license](https://img.shields.io/badge/license-MIT-93a1af?labelColor=101418)](./LICENSE)
-[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run?git_repo=https://github.com/nirholas/robinhood-chain-alert-bot)
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/nirholas/robinhood-chain-alert-bot)
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/nirholas/robinhood-chain-alert-bot)
+**robinhood-chain-alert-bot** (npm package `hood-alerts`) is a self-hosted alert bot for **Robinhood Chain** (chain ID 4663). One detection engine watches the chain for new token launches, bonding-curve graduations, whale trades, Stock Token price moves, DEX premium and discount against Chainlink, holder milestones and liquidity-pull rug warnings, and delivers them to Telegram, Discord and X. There is a free tier and an x402 USDG premium tier.
 
-The alert layer for **Robinhood Chain** (chain ID 4663): Telegram and Discord bots, plus optional
-X (Twitter) auto-posting, backed by one shared detection engine that watches launches, graduations,
-whale trades, Stock Token price moves, on-chain premium/discount arbitrage, holder milestones, and
-liquidity-pull rug warnings. Free tier plus x402 USDG premium.
+Requires Node.js `^22.20.0` or `>=24.5.0`.
+
+## Which repository and which npm package
+
+- This repository, `nirholas/robinhood-chain-alert-bot`, is the source of the npm package `hood-alerts` at version 0.2.0 (the `latest` tag). A build of this code matches the published 0.2.0 package, apart from later fixes that are not published yet.
+- The package metadata on npm still names `nirholas/hood-alerts` as its repository and `https://nirholas.github.io/hood-alerts/` as its homepage. Neither exists. The real repository is this one and the real docs site is <https://nirholas.github.io/robinhood-chain-alert-bot/>.
+- A sibling repository, [`robinhood-chain-alerts`](https://github.com/nirholas/robinhood-chain-alerts), documents `hood-alerts@0.1.1`, an earlier and different codebase (separate build, separate license). The two repositories are not mirrors. This README describes the code in this repository.
+- Fixes made after the 0.2.0 publish (loading `.env` on start, corrected docs links, once-per-subscriber delivery) reach npm only with the next release. Running from a clone gets them now.
+
+## Quickstart
+
+```sh
+git clone https://github.com/nirholas/robinhood-chain-alert-bot
+cd robinhood-chain-alert-bot
+npm ci
+cp .env.example .env      # every variable is optional
+npm run dev               # tsx watch, reads .env
+```
+
+To run the compiled build instead:
+
+```sh
+npm run build             # tsc -> dist/
+npm start                 # node dist/src/index.js
+```
+
+To run the published 0.2.0 package without cloning: `npx -y hood-alerts`. That version reads real environment variables only, not a `.env` file.
+
+With no tokens set, the detectors still connect to the public Robinhood Chain RPC and `GET /healthz` comes up on port 8080, with `eventCounts` and `lastEventAt` filling in as the chain produces events. Nothing is delivered until a chat subscribes, so set a Telegram or Discord token to go live. To watch detection without any bot or database, run `npm run probe`: it streams every alert the detectors would fire to the terminal for 90 seconds, read-only.
+
+```sh
+npm run probe                          # 90 s, chain-wide detectors
+npm run probe -- --seconds 300 --token 0xTOKEN
+```
 
 ## What it detects
 
@@ -20,36 +47,26 @@ liquidity-pull rug warnings. Free tier plus x402 USDG premium.
 | --- | --- | --- |
 | New token launch | `launches` (`launches:noxa`, `launches:odyssey`) | NOXA (instant Uniswap v3 pool) and The Odyssey (bonding curve) |
 | Bonding-curve graduation | `graduations` | Odyssey curve fills and migrates to a locked Uniswap v3 pool |
-| Whale trades | `whales`, or per-token `token:0x…` | Odyssey curve trades and Uniswap v3 swaps, chain-wide, threshold in USD |
+| Whale trades | `whales`, or per-token `token:0x...` | Odyssey curve trades and Uniswap v3 swaps, chain-wide, threshold in USD |
 | Stock Token price moves | `stock:SYMBOL` | Chainlink feed, rolling window, signed percent change |
 | On-chain premium/discount (the arb signal) | `premiums` (premium tier) | DEX mid vs Chainlink feed, hysteresis ladder at 1/2/3/5/10/20/50% |
-| Holder milestones | per-token `token:0x…` | Blockscout `token_holders_count`, crossing 10 through 100,000 |
-| Liquidity-pull rug warning | `rugs` (premium tier), or per-token `token:0x…` | tracked pool's quote-side (USDG/WETH) reserves dropping sharply |
+| Holder milestones | per-token `token:0x...` | Blockscout `token_holders_count`, crossing 10 through 100,000 |
+| Liquidity-pull rug warning | `rugs` (premium tier), or per-token `token:0x...` | tracked pool's quote-side (USDG/WETH) reserves dropping sharply |
 
 Every event is deduped per fingerprint before it reaches a subscriber, routed through a
-premium/quiet-hours/digest gate, and rendered as a platform-native card (Telegram HTML, Discord
+premium, quiet-hours and digest gate, and rendered as a platform-native card (Telegram HTML, Discord
 embed, a compact X post, or a structured console log line) with links back to the chain explorer
 and `three.ws/markets/robinhood`.
 
-## Quickstart (self-host)
+## What it does not do
 
-```sh
-npm install
-npm run dev     # tsx watch, console transport only if no bot tokens are set
-```
+- It does not trade, swap or hold funds for you. The only transaction it can send is the premium purchase settlement, and only when the operator sets `HOOD402_SETTLER_KEY`.
+- X is broadcast only. There is no inbound X bot, so you cannot message the account to subscribe.
+- It is not a hosted service. You run the process, and it keeps its subscriptions in your own SQLite file.
+- It ships no public library API. `main` and `bin` both point at the CLI process.
+- A liquidity-pull alert is an early warning, not proof of a rug.
 
-With zero environment variables the engine still runs: detectors connect to the public Robinhood
-Chain RPC, alerts print as structured JSON log lines (the console transport), and `/healthz` comes
-up on `:8080`. That is the self-host smoke-test mode. Copy `.env.example` to `.env` and fill in a
-Telegram and/or Discord bot token to go live on those platforms; see `.env.example` for every
-variable, defaults, and what each detector threshold controls.
-
-```sh
-npm run build   # tsc -> dist/
-npm start       # node dist/src/index.js
-```
-
-### Creating the bots
+## Creating the bots
 
 - **Telegram**: message [@BotFather](https://t.me/BotFather), `/newbot`, paste the token into
   `HOOD_ALERTS_TELEGRAM_TOKEN`. The bot registers its command list on startup.
@@ -58,8 +75,7 @@ npm start       # node dist/src/index.js
   into `HOOD_ALERTS_DISCORD_TOKEN` and the application id into `HOOD_ALERTS_DISCORD_APP_ID`. Slash
   commands register (guild-visible immediately) on startup.
 
-Leaving either token unset disables that transport; the engine and the console transport keep
-running regardless.
+Leaving either token unset disables that transport; the engine keeps running regardless.
 
 ### X (Twitter)
 
@@ -76,8 +92,8 @@ posting behind a paid API tier. Check current pricing at
 relying on it; it has changed before and can change again.
 
 Setup: create an app at the [developer portal](https://developer.x.com/en/portal), generate a
-consumer key/secret (`HOOD_ALERTS_X_API_KEY` / `HOOD_ALERTS_X_API_SECRET`), then generate an
-access token/secret with **read and write** permissions (`HOOD_ALERTS_X_ACCESS_TOKEN` /
+consumer key and secret (`HOOD_ALERTS_X_API_KEY` / `HOOD_ALERTS_X_API_SECRET`), then generate an
+access token and secret with **read and write** permissions (`HOOD_ALERTS_X_ACCESS_TOKEN` /
 `HOOD_ALERTS_X_ACCESS_SECRET`). All four are required; hood-alerts signs every request itself with
 Node's built-in `crypto` (HMAC-SHA1 per RFC 5849), no extra dependency.
 
@@ -86,7 +102,7 @@ instance instead of the official API: browser-automation driving your own X sess
 no developer account, no paid tier. This is **not** the official API and carries real ToS risk;
 run it on an account you are prepared to lose if X acts on that. Point `HOOD_ALERTS_XACTIONS_URL`
 at your running instance and `HOOD_ALERTS_XACTIONS_TOKEN` at its bearer token. Posting is
-async/job-queued: hood-alerts treats a 2xx from `POST {url}/api/posting/tweet` as "accepted", not
+async and job-queued: hood-alerts treats a 2xx from `POST {url}/api/posting/tweet` as "accepted", not
 "delivered", and logs that delivery is not confirmed synchronously (the real xactions API responds
 `{ operationId, status: "queued" }`, not a tweet id).
 
@@ -142,7 +158,7 @@ payment instructions, and any x402 client (`hood402`, `x402-fetch`) that can sig
 authorization completes the purchase. The entitlement never activates before the transfer settles
 on-chain, so a signature alone buys nothing.
 
-Purchases stay disabled (`503` + setup instructions) until the instance sets `HOOD402_PAY_TO` and
+Purchases stay disabled (`503` plus setup instructions) until the instance sets `HOOD402_PAY_TO` and
 either `HOOD402_FACILITATOR_URL` (delegates verification and settlement, no gas key on this box) or
 `HOOD402_SETTLER_KEY` (this instance broadcasts the settlement itself). See `.env.example` for both
 modes.
@@ -158,10 +174,11 @@ The same process that runs the bots serves a small Hono app on `PORT` (default 8
 | `/premium/status?platform=telegram\|discord\|console\|x&chat=<id>` | GET | `{ tier: 'free' \| 'premium', expiresAt }` for that chat |
 | `/premium/activate?platform=...&chat=...` | POST | the x402 purchase flow: 402 challenge, then 200 + entitlement once payment settles |
 
-## Example: reading the alert engine's pure logic directly
+## Example: previewing how a subscription gates alerts
 
 `src/engine/gate.ts` and `src/engine/topics.ts` have no I/O and are safe to import standalone, for
-example to preview how a threshold will gate before wiring a subscription:
+example to preview how a threshold will gate before wiring a subscription. Save this as
+`example.ts` in a checkout and run `npx tsx example.ts`:
 
 ```ts
 import { gate } from './src/engine/gate.js'
@@ -179,19 +196,18 @@ if (target.ok) {
 ```
 
 A threshold typed after the target (`watch whales 10000`) is parsed separately by
-`Commands.watch()`, not by `resolveWatchTarget` itself.
-
-The package does not ship a public library entry point today (`main`/`bin` both point at the CLI
-process in `src/index.ts`, which starts the bots and the HTTP server and does not export anything);
-importing from `src/` as above works in this checkout but is not a published API contract.
+`Commands.watch()`, not by `resolveWatchTarget` itself. Importing from `src/` works in a checkout but
+is not a published API contract.
 
 ## Configuration
 
-Every variable, its default, and what it controls: [`.env.example`](.env.example). Highlights:
+Every variable, its default, and what it controls: [`.env.example`](.env.example). A real
+environment variable always wins over the same name in `.env`. Highlights:
 
 - `HOOD_ALERTS_RPC_URL`: custom RPC; defaults to viem's public `robinhood` chain RPC.
-- `HOOD_ALERTS_DB`: SQLite path (subscriptions, entitlements, dedup, delivery log). `:memory:`
-  works for tests.
+- `HOOD_ALERTS_DB`: SQLite path (subscriptions, entitlements, dedup, delivery log), default `./data/hood-alerts.db`. `:memory:` works for tests.
+- `PORT`: HTTP port, default 8080. `HOOD_ALERTS_PUBLIC_URL`: public base URL used in payment links.
+- `LOG_LEVEL`: pino log level, default `info`.
 - `HOOD_ALERTS_WHALE_FLOOR_USD` / `HOOD_ALERTS_WHALE_DEFAULT_USD`: engine-side emission floor vs.
   the default per-subscription threshold.
 - `HOOD_ALERTS_PRICE_WINDOW_S` / `HOOD_ALERTS_PRICE_DEFAULT_PCT`: Chainlink rolling-window move
@@ -203,23 +219,21 @@ Every variable, its default, and what it controls: [`.env.example`](.env.example
 ## Development
 
 ```sh
-npm install
+npm ci
 npm run typecheck   # tsc --noEmit, strict + exactOptionalPropertyTypes
-npm test            # vitest: dedup/rate-limit gate, digest batching, topic parsing and
-                     # matching, event fingerprinting/TTL, alert card rendering, config
-                     # loading, the command router, and the subscriber/entitlement/delivery
-                     # repositories: all offline, no chain or bot credentials required
+npm test            # vitest, offline: no chain or bot credentials required
 npm run build       # tsc -> dist/
 ```
 
-The `whale-classify` and `detectors` suites run against **real captured mainnet event streams** in
-`tests/fixtures/` (real Uniswap v3 swaps, Odyssey bonding-curve trades, and Chainlink prices).
-Refresh them any time with `npm run capture-fixtures`, which re-reads live chain 4663.
+`npm test` runs every suite except `tests/live/`. The `whale-classify` and `detectors` suites run
+against **real captured mainnet event streams** in `tests/fixtures/` (real Uniswap v3 swaps, Odyssey
+bonding-curve trades, and Chainlink prices). Refresh them any time with `npm run capture-fixtures`,
+which re-reads live chain 4663.
 
-`npm run test:live` and `npm run probe` exercise the live detector set against real Robinhood Chain
-RPC and, for `probe`, the console transport; they need real network access and are not part of the
-offline unit suite above. `npm run grant-premium` comps or inspects a premium entitlement directly
-in the database (handy for testing premium delivery before a payment rail is wired).
+`npm run test:live` and `npm run probe` exercise the live detector set against the real Robinhood
+Chain RPC; they need network access and are not part of the offline suite. `npm run grant-premium`
+comps or inspects a premium entitlement directly in the database, handy for testing premium
+delivery before a payment rail is wired. It does not move funds.
 
 ### Sibling packages
 
@@ -245,9 +259,9 @@ Revert with `npm ci` before committing, so the lockfile keeps pointing at the pu
 
 ## Deploy
 
-hood-alerts is one long-running process (engine + HTTP server + both bots), so run it as a service
-with a warm instance, not a job. `hoodchain`/`hoodkit`/`hood402` are ordinary published npm
-dependencies (see `package.json`): the Docker build needs no special context, just this directory:
+hood-alerts is one long-running process (engine, HTTP server and both bots), so run it as a
+service with a warm instance, not a job. The Docker build needs no special context, just this
+directory:
 
 ```sh
 docker build -t hood-alerts .
@@ -257,33 +271,30 @@ gcloud run deploy hood-alerts \
   --source . \
   --region us-central1 \
   --min-instances=1 --no-cpu-throttling --port=8080 \
-  --set-env-vars=HOOD_ALERTS_TELEGRAM_TOKEN=…,HOOD_ALERTS_DISCORD_TOKEN=…,HOOD_ALERTS_DISCORD_APP_ID=…
+  --set-env-vars=HOOD_ALERTS_TELEGRAM_TOKEN=...,HOOD_ALERTS_DISCORD_TOKEN=...,HOOD_ALERTS_DISCORD_APP_ID=...
 ```
 
-The **Run on Google Cloud** button above does this for you. Mount a volume at `/data` (the default
-`HOOD_ALERTS_DB` path) so subscriptions, entitlements, and the delivery log survive restarts. The
-container answers `GET /healthz` (confirmed: real on-chain pool discovery finishes and the server
-starts serving within ~10s of boot); `SIGTERM` flushes pending digests before exit. Full self-host
-and premium-wiring guide: the `docs/` site.
+Mount a volume at `/data` (the container's default `HOOD_ALERTS_DB` path) so subscriptions,
+entitlements, and the delivery log survive restarts. The container answers `GET /healthz`;
+`SIGTERM` and `SIGINT` flush pending digests before exit. Full self-host and premium-wiring guide:
+the docs site.
 
-## Docs site (GitHub Pages, Cloudflare, or Vercel)
+## Docs site
 
-`docs/` is a static, hand-built site (no framework, no build step): open `docs/index.html` locally,
-or serve it from any static host. Its landing page renders a **live** premium/discount feed
-client-side straight from the public RPC (real Chainlink feeds vs real DEX pools, no server).
-
-- **GitHub Pages** (the intended home): `Settings → Pages → Deploy from a branch → main → /docs`
-  publishes it at <https://nirholas.github.io/robinhood-chain-alert-bot/>. Pages is not enabled on
-  this repo yet, so that URL is not live; until it is, read the pages from
-  [`docs/`](./docs/index.html) in the repo or open them locally.
-- **Cloudflare** / **Vercel**: click the buttons above: `wrangler.json`/`vercel.json` at the repo
-  root point both at `docs/`, no build command needed.
+`docs/` is a static, hand-built site (no framework, no build step), published with GitHub Pages
+from the `main` branch at <https://nirholas.github.io/robinhood-chain-alert-bot/>. Pages:
+[commands](https://nirholas.github.io/robinhood-chain-alert-bot/commands.html),
+[premium](https://nirholas.github.io/robinhood-chain-alert-bot/premium.html) and
+[self-host](https://nirholas.github.io/robinhood-chain-alert-bot/self-host.html). The landing page
+renders a live premium and discount feed client-side straight from the public RPC (real Chainlink
+feeds against real DEX pools, no server). You can also open `docs/index.html` locally.
 
 ## Architecture notes
 
-- **Console transport is not a fallback, it's the smoke-test mode.** With no bot tokens configured
-  the engine still ingests real chain events and logs every alert/digest as structured JSON; that
-  is how a fresh self-host proves the pipeline works before touching Telegram or Discord.
+- **The console transport is a log sink, not a subscriber.** It prints alerts for any chat on the
+  `console` platform, but nothing creates such a chat on its own. A bare start with no bot token
+  therefore proves detection through the `/healthz` counters, and `npm run probe` is the way to
+  see alerts printed.
 - **The entitlement never activates before settlement.** `PremiumPaywall.activate()` calls
   `hood402`'s verify-then-settle flow and only writes the entitlement row after the on-chain
   transfer succeeds.
@@ -291,13 +302,14 @@ client-side straight from the public RPC (real Chainlink feeds vs real DEX pools
   subscription (subscriptions and the delivery log are in SQLite); `AlertEngine.stop()` flushes
   every buffered digest before shutdown.
 - **Auto-tracked pools expire; watched pools do not.** A NOXA/Odyssey launch or graduation starts a
-  24h rug-watch on its pool automatically; a user `watch 0x…` keeps that pool's liquidity monitor
+  24h rug-watch on its pool automatically; a user `watch 0x...` keeps that pool's liquidity monitor
   running indefinitely.
 
 ## Repo layout
 
 ```
 src/index.ts                 CLI entry: wires config, db, engine, detectors, transports, HTTP server
+src/env.ts, src/load-env.ts  load .env before anything else reads the environment
 src/config.ts                environment -> validated Config
 src/server.ts                Hono app: /, /healthz, /premium/status, /premium/activate
 src/engine/                  event types, dedup fingerprinting, topic parsing/matching, the
@@ -315,7 +327,8 @@ tests/                       vitest unit suite + tests/fixtures (real captured c
                              tests/live (opt-in on-chain reads)
 scripts/                     capture-fixtures, live-probe, grant-premium (see Development above)
 docs/                        static GitHub Pages site with a live client-side premium feed
-Dockerfile                   one-container build (engine + both bots), build from robinhood/
+plugins/hood-alerts/         Claude Code plugin skill that explains how to run the bot
+Dockerfile                   one-container build (engine + both bots); build from this directory
 ```
 
 ## Notes
@@ -324,16 +337,33 @@ Dockerfile                   one-container build (engine + both bots), build fro
   Ltd) and may not be offered, sold, or delivered to US persons (additional limits: Canada, UK,
   Switzerland). hood-alerts only ever displays price/premium data derived from public Chainlink
   feeds and DEX pools; it never facilitates acquiring a Stock Token.
-- Liquidity-pull alerts are an early warning, not proof of a rug: always check the pool before
-  acting on one.
 - Not affiliated with Robinhood Markets, Inc.
 
-## License
+## FAQ
 
-MIT. See [LICENSE](./LICENSE).
+### What does hood-alerts alert on?
+Seven signals on Robinhood Chain (4663): new token launches (NOXA and The Odyssey), Odyssey bonding-curve graduations to Uniswap v3, whale trades, Stock Token price moves from Chainlink feeds, DEX premium or discount against Chainlink, holder-count milestones from Blockscout, and liquidity-pull rug warnings. The table above lists the topic name for each.
 
-Built by [nirholas](https://x.com/nichxbt) · [three.ws](https://three.ws)
+### Do I need a bot token to try it?
+No. Without tokens the process still runs the detectors against the public RPC and serves `/healthz` on port 8080, where `eventCounts` and `lastEventAt` show detection working. Alerts are only delivered to chats that subscribed, so for visible output either add a Telegram or Discord token or run `npm run probe`, which prints what the detectors fire for 90 seconds with no database and no tokens.
 
-## Star History
+### How do I set up the Telegram or Discord bot?
+Telegram: create a bot with @BotFather and set `HOOD_ALERTS_TELEGRAM_TOKEN`. Discord: create an application in the Developer Portal, then set `HOOD_ALERTS_DISCORD_TOKEN` and `HOOD_ALERTS_DISCORD_APP_ID`. Each transport turns on when its variables are present, and the commands register on startup. Then send `watch launches` in a chat.
 
-[![Star History Chart](https://api.star-history.com/svg?repos=nirholas/robinhood-chain-alert-bot&type=Date)](https://www.star-history.com/#nirholas/robinhood-chain-alert-bot&Date)
+### How do I post alerts to X?
+Set `HOOD_ALERTS_X_MODE` to `official` (X API v2 with your own OAuth1 credentials, which needs a paid posting tier) or `xactions` (a self-hosted XActions instance, free but not the official API). `HOOD_ALERTS_X_TOPICS` picks what is posted, default `launches,graduations,whales`. X cannot take commands, and posts are cut to fit 280 characters.
+
+### What is free and what is premium?
+Free gives 3 subscriptions and at most one immediate alert per 60 seconds, with extras folded into a digest, and excludes the `premiums` and `rugs` detectors. Premium is unlimited, real-time and includes both. The default price is 5 USDG for 30 days, set by `HOOD_ALERTS_PREMIUM_PRICE_USDG` and `HOOD_ALERTS_PREMIUM_DAYS`.
+
+### How does a premium purchase work?
+The `premium` command returns a `POST /premium/activate` URL. An x402 client such as `hood402` answers the 402 challenge by signing a USDG `transferWithAuthorization` on chain 4663, and the entitlement is written only after the transfer settles. Until the operator sets `HOOD402_PAY_TO` plus a facilitator URL or a settler key, the endpoint answers 503 with setup instructions.
+
+### Which commands can I use?
+`watch`, `unwatch`, `list`, `threshold`, `digest`, `quiet`, `premium` and `help`. You can watch a topic (`launches`, `graduations`, `whales`), a Stock Token ticker such as `TSLA`, or a token contract address. In groups, only admins can change settings.
+
+### Where is data stored and how do I deploy it?
+Subscriptions, entitlements, dedup keys and the delivery log live in one SQLite file at `HOOD_ALERTS_DB` (`/data/hood-alerts.db` in the Docker image, so mount a volume there). Run it as a single always-on instance, for example Docker or Cloud Run with `--min-instances=1 --no-cpu-throttling`.
+
+### Does it need a paid RPC?
+No. It defaults to the public Robinhood Chain RPC from viem's chain definition. Set `HOOD_ALERTS_RPC_URL` to use your own endpoint.

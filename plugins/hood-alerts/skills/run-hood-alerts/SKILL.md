@@ -5,7 +5,7 @@ description: Self-host the hood-alerts engine for Robinhood Chain (launches, gra
 
 # Run hood-alerts
 
-`hood-alerts` (npm, bin `hood-alerts`) is one long-running process: a detection engine, a small HTTP server, and optional Telegram, Discord and X transports. It watches Robinhood Chain (chain ID 4663) and sends alerts for new launches, bonding-curve graduations, whale trades, Stock Token price moves and premium or discount crossings, holder milestones and liquidity-pull rug warnings. Requires Node.js 20 or newer.
+`hood-alerts` (npm, bin `hood-alerts`) is one long-running process: a detection engine, a small HTTP server, and optional Telegram, Discord and X transports. It watches Robinhood Chain (chain ID 4663) and sends alerts for new launches, bonding-curve graduations, whale trades, Stock Token price moves and premium or discount crossings, holder milestones and liquidity-pull rug warnings. Requires Node.js `^22.20.0` or `>=24.5.0` when run from a clone of the repository (the published 0.2.0 package declares Node 20 or newer).
 
 ## Smoke test (no configuration)
 
@@ -13,7 +13,7 @@ description: Self-host the hood-alerts engine for Robinhood Chain (launches, gra
 npx -y hood-alerts
 ```
 
-With no environment variables the detectors use the public chain RPC, alerts print as structured JSON log lines (console transport), and the server listens on port 8080. Check it:
+With no environment variables the detectors use the public chain RPC and the server listens on port 8080. No alert is delivered until a chat subscribes, so a bare start shows detection through `/healthz` counters only. To see alerts printed with no bot tokens, run `npm run probe` in a clone of the repository (read-only, 90 seconds). Check the server:
 
 ```bash
 curl -s localhost:8080/healthz     # uptime, last detector event, event counts, premium enabled flag
@@ -40,4 +40,4 @@ Free tier: 3 subscriptions, at most one immediate alert per 60 seconds, no `prem
 
 ## Worked example
 
-Start `npx -y hood-alerts &`, wait about 30 seconds, then `curl -s localhost:8080/healthz` and report uptime, the last event time and the per-event counts. If counts stay at zero, check `HOOD_ALERTS_RPC_URL` and outbound access to the chain RPC.
+Start `npx -y hood-alerts &`, wait about 30 seconds, then `curl -s localhost:8080/healthz` and report uptime, the last event time and the per-event counts (the published 0.2.0 package reads environment variables only, not a `.env` file). If counts stay at zero, check `HOOD_ALERTS_RPC_URL` and outbound access to the chain RPC.

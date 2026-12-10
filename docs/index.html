@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>hood-alerts — a live signal monitor for Robinhood Chain</title>
+  <title>hood-alerts: a live signal monitor for Robinhood Chain</title>
   <meta name="description" content="Real-time Telegram, Discord, and X (Twitter) alerts for Robinhood Chain (4663): memecoin launches, graduations, whale trades, Stock Token price moves, on-chain premium/discount arbitrage, holder milestones, and liquidity-pull rug warnings." />
   <link rel="canonical" href="https://nirholas.github.io/robinhood-chain-alert-bot/" />
   <meta name="theme-color" content="#080808" />
@@ -11,11 +11,11 @@
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="hood-alerts" />
-  <meta property="og:title" content="hood-alerts — a live signal monitor for Robinhood Chain" />
+  <meta property="og:title" content="hood-alerts: a live signal monitor for Robinhood Chain" />
   <meta property="og:description" content="Real-time Telegram, Discord, and X alerts for Robinhood Chain (4663): launches, graduations, whale trades, Stock Token moves, on-chain premium/discount arbitrage, holder milestones, and liquidity-pull rug warnings." />
   <meta property="og:url" content="https://nirholas.github.io/robinhood-chain-alert-bot/" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="hood-alerts — a live signal monitor for Robinhood Chain" />
+  <meta name="twitter:title" content="hood-alerts: a live signal monitor for Robinhood Chain" />
   <meta name="twitter:description" content="Seven real-time detectors watching Robinhood Chain (4663), delivered to Telegram, Discord, and X." />
   <meta name="twitter:site" content="@nichxbt" />
 
@@ -67,7 +67,7 @@
   <!-- ================= INSTRUMENT: the scrub timeline is the primary nav ================= -->
   <nav class="instrument" aria-label="Detector signal timeline">
     <div class="instrument-head">
-      <span>Seven detectors, one stream — scrub to inspect</span>
+      <span>Seven detectors, one stream: scrub to inspect</span>
       <span class="readout-title">→ <span id="instrument-readout-title">Launches</span></span>
     </div>
     <div class="strip" id="strip"></div>
@@ -88,7 +88,7 @@
         <div class="section-head">
           <div class="kicker">Real alerts, real chain</div>
           <h2>What each channel watches</h2>
-          <p>One detection engine, seven signals. Drag the strip above, click a lane, use the arrow keys, or just keep scrolling — every channel is real content, plain HTML, readable with JavaScript off.</p>
+          <p>One detection engine, seven signals. Drag the strip above, click a lane, use the arrow keys, or just keep scrolling: every channel is real content, plain HTML, readable with JavaScript off.</p>
         </div>
 
         <div class="readout">
@@ -99,7 +99,7 @@
               <dt>Topic</dt><dd><code>launches</code> (<code>launches:noxa</code>, <code>launches:odyssey</code>)</dd>
               <dt>Source</dt><dd>NOXA (instant Uniswap v3 pool) and The Odyssey (bonding curve)</dd>
               <dt>Command</dt><dd><code>watch launches noxa</code></dd>
-              <dt>Config</dt><dd>No threshold — fires on every new token; filter by exchange with <code>noxa</code>/<code>odyssey</code>.</dd>
+              <dt>Config</dt><dd>No threshold: fires on every new token; filter by exchange with <code>noxa</code>/<code>odyssey</code>.</dd>
             </dl>
             <div class="ch-example cards">
               <div class="card">
@@ -116,9 +116,9 @@
               <dt>Topic</dt><dd><code>graduations</code></dd>
               <dt>Source</dt><dd>Odyssey curve fills and migrates to a locked Uniswap v3 pool</dd>
               <dt>Command</dt><dd><code>watch graduations</code></dd>
-              <dt>Config</dt><dd>No threshold — a curve either graduates or it doesn't.</dd>
+              <dt>Config</dt><dd>No threshold: a curve either graduates or it doesn't.</dd>
             </dl>
-            <p class="ch-desc" style="font-size:13.5px;color:var(--text-faint)">No numeric example captured for this build. The channel is live and armed on mainnet — the next Odyssey curve to fill renders exactly like the launch card on channel 01.</p>
+            <p class="ch-desc" style="font-size:13.5px;color:var(--text-faint)">No numeric example captured for this build. The channel is live and armed on mainnet: the next Odyssey curve to fill renders exactly like the launch card on channel 01.</p>
           </article>
 
           <article class="channel" id="ch-whales" data-id="whales">
@@ -128,7 +128,7 @@
               <dt>Topic</dt><dd><code>whales</code>, or per-token <code>token:0x…</code></dd>
               <dt>Source</dt><dd>Odyssey curve trades and Uniswap v3 swaps, chain-wide, threshold in USD</dd>
               <dt>Command</dt><dd><code>watch whales 10000</code></dd>
-              <dt>Config</dt><dd><code>HOOD_ALERTS_WHALE_FLOOR_USD</code> (default 1000) — engine-side emission floor.<br /><code>HOOD_ALERTS_WHALE_DEFAULT_USD</code> (default 5000) — default per-subscription threshold.</dd>
+              <dt>Config</dt><dd><code>HOOD_ALERTS_WHALE_FLOOR_USD</code> (default 1000): engine-side emission floor.<br /><code>HOOD_ALERTS_WHALE_DEFAULT_USD</code> (default 5000): default per-subscription threshold.</dd>
             </dl>
             <div class="ch-example cards">
               <div class="card">
@@ -145,19 +145,19 @@
               <dt>Topic</dt><dd><code>stock:SYMBOL</code></dd>
               <dt>Source</dt><dd>Chainlink feed, rolling window, signed percent change</dd>
               <dt>Command</dt><dd><code>watch TSLA</code></dd>
-              <dt>Config</dt><dd><code>HOOD_ALERTS_PRICE_WINDOW_S</code> (default 900s) — rolling window.<br /><code>HOOD_ALERTS_PRICE_DEFAULT_PCT</code> (default 2%) — default move threshold.</dd>
+              <dt>Config</dt><dd><code>HOOD_ALERTS_PRICE_WINDOW_S</code> (default 900s): rolling window.<br /><code>HOOD_ALERTS_PRICE_DEFAULT_PCT</code> (default 2%): default move threshold.</dd>
             </dl>
             <p class="ch-desc" style="font-size:13.5px;color:var(--text-faint)">Markets currently tracked on the <a href="#live">live readout below</a>: ASML, GME, MSTR, NVDA, QQQ, RKLB, TSM.</p>
           </article>
 
           <article class="channel" id="ch-premium" data-id="premium">
             <div class="ch-head"><span class="ch-index">05</span><h3>Premium / discount</h3><span class="tag premium">Premium</span></div>
-            <p class="ch-desc">Any token trading past a premium or discount threshold vs its Chainlink oracle: DEX mid vs Chainlink feed, on a hysteresis ladder at 1/2/3/5/10/20/50%. This is the arb signal — and the same live math running in the readout below.</p>
+            <p class="ch-desc">Any token trading past a premium or discount threshold vs its Chainlink oracle: DEX mid vs Chainlink feed, on a hysteresis ladder at 1/2/3/5/10/20/50%. This is the arb signal, and the same live math running in the readout below.</p>
             <dl class="ch-meta">
               <dt>Topic</dt><dd><code>premiums</code> (premium tier)</dd>
               <dt>Source</dt><dd>DEX mid vs Chainlink feed, hysteresis ladder at 1/2/3/5/10/20/50%</dd>
               <dt>Command</dt><dd><code>watch premiums 3</code></dd>
-              <dt>Config</dt><dd><code>HOOD_ALERTS_PREMIUM_POLL_S</code> (default 60s) — poll cadence.<br /><code>HOOD_ALERTS_PREMIUM_DEFAULT_PCT</code> (default 2%) — default ladder entry.</dd>
+              <dt>Config</dt><dd><code>HOOD_ALERTS_PREMIUM_POLL_S</code> (default 60s): poll cadence.<br /><code>HOOD_ALERTS_PREMIUM_DEFAULT_PCT</code> (default 2%): default ladder entry.</dd>
             </dl>
             <div class="ch-example cards">
               <div class="card">
@@ -178,7 +178,7 @@
               <dt>Topic</dt><dd>per-token <code>token:0x…</code></dd>
               <dt>Source</dt><dd>Blockscout <code>token_holders_count</code>, crossing 10 through 100,000</dd>
               <dt>Command</dt><dd><code>watch 0x…</code></dd>
-              <dt>Config</dt><dd>Fixed milestone ladder — no separate threshold env var; this rides along with a token watch.</dd>
+              <dt>Config</dt><dd>Fixed milestone ladder: no separate threshold env var; this rides along with a token watch.</dd>
             </dl>
             <div class="ch-example cards">
               <div class="card">
@@ -195,7 +195,7 @@
               <dt>Topic</dt><dd><code>rugs</code> (premium tier), or per-token <code>token:0x…</code></dd>
               <dt>Source</dt><dd>Tracked pool's quote-side (USDG/WETH) reserves dropping sharply</dd>
               <dt>Command</dt><dd><code>watch rugs [pct]</code></dd>
-              <dt>Config</dt><dd><code>HOOD_ALERTS_RUG_DEFAULT_PCT</code> (default 30%) — percent of quote reserves.</dd>
+              <dt>Config</dt><dd><code>HOOD_ALERTS_RUG_DEFAULT_PCT</code> (default 30%): percent of quote reserves.</dd>
             </dl>
             <div class="ch-example cards">
               <div class="card">
@@ -241,7 +241,7 @@
           <div class="feat"><span class="eyebrow">group</span><h3>Group-chat ready</h3><p>Add the bot to a Telegram group or Discord server; config commands are admin-only, alerts land for everyone.</p></div>
           <div class="feat"><span class="eyebrow">premium</span><h3>Arb and rug detectors</h3><p>The Stock Token premium/discount signal and the liquidity-pull rug warning are the premium tier. Free tier covers launches, whales, and moves.</p></div>
           <div class="feat"><span class="eyebrow">host</span><h3>One container</h3><p>Engine plus both bots plus a health endpoint in a single process. Deploy to Cloud Run with min-instances 1 and go.</p></div>
-          <div class="feat"><span class="eyebrow">broadcast</span><h3>X (Twitter), your choice of mode</h3><p>Official X API v2 (OAuth1, your own developer app) or a free self-hosted <a href="https://github.com/nirholas/XActions" target="_blank" rel="noopener">xactions</a> instance — pick whichever fits, config-driven topics, no code changes.</p></div>
+          <div class="feat"><span class="eyebrow">broadcast</span><h3>X (Twitter), your choice of mode</h3><p>Official X API v2 (OAuth1, your own developer app) or a free self-hosted <a href="https://github.com/nirholas/XActions" target="_blank" rel="noopener">xactions</a> instance: pick whichever fits, config-driven topics, no code changes.</p></div>
         </div>
       </div>
     </section>

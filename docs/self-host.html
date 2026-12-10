@@ -57,13 +57,11 @@
 
     <h3>Run it locally</h3>
     <pre><code>git clone https://github.com/nirholas/robinhood-chain-alert-bot
-cd hood-alerts
-# Until the sibling packages are on npm, link them locally:
-npm i ../robinhood-chain-sdk ../hoodkit ../hood402
-npm install
+cd robinhood-chain-alert-bot
+npm ci
 cp .env.example .env      # fill in what you use (all optional)
 npm run build && npm start</code></pre>
-    <p>With zero configuration it runs the engine plus the console transport, printing every alert it detects to stdout. That is the smoke test:</p>
+    <p>With zero configuration the detectors connect to the public RPC and <code>/healthz</code> comes up on port 8080, with event counts that fill in as the chain produces events. Alerts are delivered only to chats that subscribed, so add a Telegram or Discord token to go live. To see detection printed with no tokens, run the probe:</p>
     <pre><code>npm run probe             # 90s live detection against mainnet 4663, no tokens
 npm run probe -- --token 0xTOKEN --seconds 300</code></pre>
 
@@ -74,8 +72,8 @@ npm run probe -- --token 0xTOKEN --seconds 300</code></pre>
       <tbody>
         <tr><td><code>HOOD_ALERTS_TELEGRAM_TOKEN</code></td><td>Message <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a>, run <code>/newbot</code>, copy the token.</td></tr>
         <tr><td><code>HOOD_ALERTS_DISCORD_TOKEN</code><br /><code>HOOD_ALERTS_DISCORD_APP_ID</code></td><td>Create an app at the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a>; copy the Bot token and Application ID. Invite it with <code>applications.commands</code> + <code>bot</code> scopes.</td></tr>
-        <tr><td><code>HOOD_ALERTS_X_MODE=official</code><br /><code>HOOD_ALERTS_X_API_KEY</code> / <code>_API_SECRET</code> / <code>_ACCESS_TOKEN</code> / <code>_ACCESS_SECRET</code></td><td>X API v2 (OAuth1, user-context). Create an app at <a href="https://developer.x.com" target="_blank" rel="noopener">developer.x.com</a> with read+write access, copy the four credentials. Needs a posting-capable API tier — check current pricing there.</td></tr>
-        <tr><td><code>HOOD_ALERTS_X_MODE=xactions</code><br /><code>HOOD_ALERTS_XACTIONS_URL</code> / <code>_XACTIONS_TOKEN</code></td><td>Free, self-hosted alternative: point at your own running <a href="https://github.com/nirholas/XActions" target="_blank" rel="noopener">xactions</a> instance. Browser-session automation, not the official API — ToS risk, delivery isn't confirmed synchronously.</td></tr>
+        <tr><td><code>HOOD_ALERTS_X_MODE=official</code><br /><code>HOOD_ALERTS_X_API_KEY</code> / <code>_API_SECRET</code> / <code>_ACCESS_TOKEN</code> / <code>_ACCESS_SECRET</code></td><td>X API v2 (OAuth1, user-context). Create an app at <a href="https://developer.x.com" target="_blank" rel="noopener">developer.x.com</a> with read+write access, copy the four credentials. Needs a posting-capable API tier: check current pricing there.</td></tr>
+        <tr><td><code>HOOD_ALERTS_X_MODE=xactions</code><br /><code>HOOD_ALERTS_XACTIONS_URL</code> / <code>_XACTIONS_TOKEN</code></td><td>Free, self-hosted alternative: point at your own running <a href="https://github.com/nirholas/XActions" target="_blank" rel="noopener">xactions</a> instance. Browser-session automation, not the official API: ToS risk, delivery isn't confirmed synchronously.</td></tr>
         <tr><td><code>HOOD_ALERTS_X_TOPICS</code></td><td>Comma-separated topics to auto-post (default <code>launches,graduations,whales</code>). No inbound X bot, so this is fixed at startup, not set via a chat command.</td></tr>
       </tbody>
     </table>
@@ -120,7 +118,7 @@ gcloud run deploy hood-alerts \
     <p>Every knob is an environment variable with a sensible default; see <code>.env.example</code> in the repo for the full annotated list, including detector thresholds (<code>HOOD_ALERTS_WHALE_FLOOR_USD</code>, <code>HOOD_ALERTS_PRICE_WINDOW_S</code>, <code>HOOD_ALERTS_RUG_DEFAULT_PCT</code>, and more).</p>
 
     <h3>See it on the instrument</h3>
-    <p>Every env var above that tunes a detector also shows up in that channel's config on the <a href="index.html#readout">signal timeline</a> — e.g. <a href="index.html#ch-whales">whales</a>, <a href="index.html#ch-premium">premium/discount</a>, <a href="index.html#ch-rugs">liquidity pulls</a>.</p>
+    <p>Every env var above that tunes a detector also shows up in that channel's config on the <a href="index.html#readout">signal timeline</a>: e.g. <a href="index.html#ch-whales">whales</a>, <a href="index.html#ch-premium">premium/discount</a>, <a href="index.html#ch-rugs">liquidity pulls</a>.</p>
   </main>
 
   <footer>

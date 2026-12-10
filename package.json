@@ -1,7 +1,7 @@
 {
   "name": "hood-alerts",
   "version": "0.2.0",
-  "description": "The alert layer for Robinhood Chain (chain ID 4663): Telegram + Discord bots and a shared detection engine for memecoin launches, graduations, whale trades, price moves, Stock Token premium/discount arbitrage, holder milestones, and liquidity-pull rug warnings. Free tier + x402 USDG premium.",
+  "description": "The alert layer for Robinhood Chain (chain ID 4663): Telegram, Discord and X (Twitter) delivery from a shared detection engine for memecoin launches, graduations, whale trades, price moves, Stock Token premium/discount arbitrage, holder milestones, and liquidity-pull rug warnings. Free tier + x402 USDG premium.",
   "keywords": [
     "robinhood",
     "robinhood-chain",
@@ -12,7 +12,14 @@
     "stock-tokens",
     "x402",
     "usdg",
-    "whale-alerts"
+    "whale-alerts",
+    "hoodchain",
+    "chainlink",
+    "uniswap-v3",
+    "noxa",
+    "the-odyssey",
+    "twitter-bot",
+    "rug-pull-alerts"
   ],
   "license": "MIT",
   "author": "nirholas (https://x.com/nichxbt)",
@@ -20,7 +27,7 @@
     "type": "git",
     "url": "git+https://github.com/nirholas/robinhood-chain-alert-bot.git"
   },
-  "homepage": "https://github.com/nirholas/robinhood-chain-alert-bot",
+  "homepage": "https://nirholas.github.io/robinhood-chain-alert-bot/",
   "bugs": {
     "url": "https://github.com/nirholas/robinhood-chain-alert-bot/issues"
   },
