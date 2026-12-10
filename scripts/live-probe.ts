@@ -11,6 +11,7 @@
  *
  * Ctrl-C stops it cleanly.
  */
+import '../src/env.js'
 import { createHoodClient } from 'hoodchain'
 import type { Address } from 'viem'
 import { loadConfig } from '../src/config.js'

@@ -12,6 +12,7 @@
  *
  * The database path follows HOOD_ALERTS_DB (default ./data/hood-alerts.db).
  */
+import '../src/env.js'
 import { loadConfig } from '../src/config.js'
 import { openDb } from '../src/db/index.js'
 import { EntitlementRepo } from '../src/db/entitlements.js'
