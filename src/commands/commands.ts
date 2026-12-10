@@ -37,7 +37,7 @@ watch <what> [threshold]
   whales [usd]        trades >= usd, chain-wide (default 5000)
   premiums [pct]      Stock Token DEX premium/discount vs Chainlink (premium tier)
   rugs [pct]          liquidity-pull rug warnings (premium tier)
-  <TICKER>            a Stock Token: price moves + premium crossings (e.g. TSLA)
+  <TICKER>            a Stock Token with a Chainlink feed: price moves + premium crossings (e.g. TSLA)
   <0x address>        a memecoin: whale trades, graduation, holders, liquidity
 
 unwatch <what|all>    stop watching

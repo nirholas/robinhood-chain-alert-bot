@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { listPricedStockTokens, listStockTokens } from 'hoodchain'
 import { defaultThreshold, matches, parseTopic, resolveWatchTarget, PREMIUM_TOPICS } from '../src/engine/topics.js'
 import type { AlertEvent } from '../src/engine/events.js'
 
@@ -54,6 +55,16 @@ describe('resolveWatchTarget', () => {
 
   it('resolves a known Stock Token ticker, uppercased', () => {
     expect(resolveWatchTarget('tsla')).toEqual({ ok: true, topic: 'stock:TSLA' })
+  })
+
+  it('refuses a Stock Token with no Chainlink feed instead of subscribing to alerts that can never fire', () => {
+    const unpriced = listStockTokens().find((s) => !listPricedStockTokens().some((p) => p.address === s.address))
+    if (!unpriced) throw new Error('registry has no unpriced Stock Token to test with')
+    const result = resolveWatchTarget(unpriced.symbol.toLowerCase())
+    expect(result.ok).toBe(false)
+    if (result.ok) throw new Error('unreachable')
+    expect(result.error).toMatch(/no Chainlink price feed/)
+    expect(result.error).toContain(`watch ${unpriced.address.toLowerCase()}`)
   })
 
   it('errors on a ticker-shaped string that is not a real Stock Token', () => {

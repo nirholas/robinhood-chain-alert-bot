@@ -63,7 +63,7 @@
         <tr><td><code>launches</code></td><td>Every new token on NOXA and The Odyssey. Add <code>noxa</code> or <code>odyssey</code> to filter.</td><td>Free</td></tr>
         <tr><td><code>graduations</code></td><td>Odyssey bonding curves that fill and migrate to a locked Uniswap v3 pool.</td><td>Free</td></tr>
         <tr><td><code>whales [usd]</code></td><td>Trades at or above a USD threshold, chain-wide. Default $5,000.</td><td>Free</td></tr>
-        <tr><td><code>&lt;TICKER&gt;</code></td><td>A Stock Token (e.g. <code>TSLA</code>): Chainlink price moves and on-chain premium/discount crossings.</td><td>Free</td></tr>
+        <tr><td><code>&lt;TICKER&gt;</code></td><td>A Stock Token with a Chainlink feed (e.g. <code>TSLA</code>): Chainlink price moves and on-chain premium/discount crossings. A Stock Token without a feed is refused with its contract address to watch instead.</td><td>Free</td></tr>
         <tr><td><code>&lt;0x address&gt;</code></td><td>A specific memecoin: its whale trades, graduation, holder milestones, and liquidity pulls.</td><td>Free</td></tr>
         <tr><td><code>premiums [pct]</code></td><td>The Stock Token arbitrage signal: any token trading past a premium/discount threshold vs its oracle. Default 2%.</td><td>Premium</td></tr>
         <tr><td><code>rugs [pct]</code></td><td>Liquidity-pull rug early-warning: quote reserves dropping past a threshold. Default 30%.</td><td>Premium</td></tr>

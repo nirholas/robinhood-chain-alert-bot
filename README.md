@@ -54,6 +54,12 @@ premium, quiet-hours and digest gate, and rendered as a platform-native card (Te
 embed, a compact X post, or a structured console log line) with links back to the chain explorer
 and `three.ws/markets/robinhood`.
 
+Price-move and premium/discount alerts need the Stock Token's Chainlink feed, so they cover only
+the tokens hoodchain's registry lists with a feed on chain 4663 (`listPricedStockTokens()`).
+`watch <TICKER>` for a Stock Token without a feed is refused with its contract address, so you can
+watch that address for whale, holder and liquidity alerts instead of subscribing to alerts that
+could never fire.
+
 ## What it does not do
 
 - It does not trade, swap or hold funds for you. The only transaction it can send is the premium purchase settlement, and only when the operator sets `HOOD402_SETTLER_KEY`.
@@ -122,7 +128,7 @@ watch <what> [threshold]
   whales [usd]        trades >= usd, chain-wide (default 5000)
   premiums [pct]      Stock Token DEX premium/discount vs Chainlink (premium tier)
   rugs [pct]          liquidity-pull rug warnings (premium tier)
-  <TICKER>            a Stock Token: price moves + premium crossings (e.g. TSLA)
+  <TICKER>            a Stock Token with a Chainlink feed: price moves + premium crossings (e.g. TSLA)
   <0x address>        a memecoin: whale trades, graduation, holders, liquidity
 
 unwatch <what|all>    stop watching

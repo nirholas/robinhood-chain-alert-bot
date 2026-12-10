@@ -1,4 +1,4 @@
-import { isStockTokenSymbol } from 'hoodchain'
+import { getStockToken, isStockTokenSymbol, listPricedStockTokens } from 'hoodchain'
 import type { AlertEvent } from './events.js'
 
 /**
@@ -51,6 +51,9 @@ export function parseTopic(topic: string): ParsedTopic | null {
  * Accepts: launches[:pad], graduations, whales, premiums, rugs, a 0x address,
  * or a Stock Token ticker.
  */
+/** Stock Token tickers with a Chainlink feed: the only ones price and premium alerts can cover. */
+const PRICED_STOCK_SYMBOLS = new Set(listPricedStockTokens().map((s) => s.symbol))
+
 export type ResolvedTarget = { ok: true; topic: string } | { ok: false; error: string }
 
 export function resolveWatchTarget(input: string): ResolvedTarget {
@@ -66,7 +69,20 @@ export function resolveWatchTarget(input: string): ResolvedTarget {
   if (/^0x[0-9a-fA-F]{40}$/.test(raw)) return { ok: true, topic: `token:${raw.toLowerCase()}` }
   const symbol = raw.toUpperCase()
   if (/^[A-Z0-9.]{1,12}$/.test(symbol)) {
-    if (isStockTokenSymbol(symbol)) return { ok: true, topic: `stock:${symbol}` }
+    if (isStockTokenSymbol(symbol)) {
+      if (PRICED_STOCK_SYMBOLS.has(symbol)) return { ok: true, topic: `stock:${symbol}` }
+      // Price moves and premium crossings both read the token's Chainlink feed.
+      // Without one, a stock:SYMBOL subscription would never fire, so point the
+      // user at the address topic, which still covers whales, holders and pulls.
+      const address = getStockToken(symbol).address.toLowerCase()
+      return {
+        ok: false,
+        error:
+          `${symbol} is a Robinhood Chain Stock Token, but it has no Chainlink price feed on chain 4663, ` +
+          'so price-move and premium/discount alerts cannot fire for it. ' +
+          `For whale, holder and liquidity alerts, watch its address instead: watch ${address}`,
+      }
+    }
     return {
       ok: false,
       error:
