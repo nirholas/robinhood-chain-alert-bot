@@ -11,7 +11,7 @@
 #   docker build -t hood-alerts .
 
 # ---- build: full install (better-sqlite3 needs a toolchain) + tsc ----
-FROM node:22-slim AS build
+FROM node:26-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
@@ -23,7 +23,7 @@ COPY scripts ./scripts
 RUN npm run build
 
 # ---- prod-deps: runtime node_modules only (no tsc/tsx/vitest) ----
-FROM node:22-slim AS prod-deps
+FROM node:26-slim AS prod-deps
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
@@ -31,7 +31,7 @@ COPY package.json package-lock.json ./
 RUN npm install --omit=dev --no-audit --no-fund
 
 # ---- runtime ----
-FROM node:22-slim AS runtime
+FROM node:26-slim AS runtime
 ENV NODE_ENV=production
 ENV PORT=8080
 ENV HOOD_ALERTS_DB=/data/hood-alerts.db
