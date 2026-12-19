@@ -68,23 +68,23 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.11",
+    "@hono/node-server": "^2.1.13",
     "better-sqlite3": "^13.2.0",
     "discord.js": "^14.28.1",
     "grammy": "^1.48.0",
-    "hono": "^5.0.1",
+    "hono": "^5.0.3",
     "hood402": "^0.1.0",
     "hoodchain": "^0.1.1",
     "hoodkit": "^0.1.0",
     "pino": "^10.3.0",
-    "viem": "2.58.10"
+    "viem": "2.58.13"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^26.6.12",
-    "tsx": "^4.20.0",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
